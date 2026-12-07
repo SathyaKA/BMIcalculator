@@ -31,7 +31,7 @@ public final class MainServer {
         BmiCalculator calculator = new BmiCalculator(validator, whoService);
         HistoryService historyService = new HistoryService();
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
         server.createContext("/api/", new BmiHttpHandler(calculator, historyService));
         server.createContext("/js/", new FrontendScriptHandler());
         server.createContext("/", new StaticFileHandler());
