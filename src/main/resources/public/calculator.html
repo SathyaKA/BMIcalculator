@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fitness-premium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator — Smart BMI Calculator</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('smartbmi_theme');
+      if (saved === 'light' || saved === 'fitness-premium') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20a8 8 0 1 0-8-8"/>
+            <path d="M12 12l4-4"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Smart BMI</span>
+      </a>
+
+      <div class="nav-cluster">
+        <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <ul>
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/calculator.html" aria-current="page">Calculator</a></li>
+            <li><a href="/history.html">History</a></li>
+            <li><a href="/about.html">About</a></li>
+          </ul>
+        </nav>
+
+        <button type="button" id="theme-toggle-btn" class="theme-toggle" aria-label="Switch color theme">
+          <span id="theme-toggle-icon" aria-hidden="true">☀️</span>
+          <span class="theme-toggle-text" id="theme-toggle-label">Light Mode</span>
+        </button>
+
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="section-header">
+      <span class="eyebrow">Interactive Screening</span>
+      <h1>Smart BMI Calculator</h1>
+      <p class="lead">Enter age, sex, height, and weight in any supported unit. Calculations are verified by our Java backend using adult thresholds (20+) or official WHO BMI-for-age standards (&lt; 20).</p>
+    </div>
+
+    <div class="calc-grid">
+      <!-- Input Card -->
+      <section class="card form-card" aria-labelledby="calc-form-title">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.25rem;">
+          <h2 id="calc-form-title" style="font-size:1.25rem;">Your Measurements</h2>
+          <div class="segmented" role="group" aria-label="Quick unit system preset">
+            <button type="button" id="preset-metric" aria-pressed="true">Metric</button>
+            <button type="button" id="preset-imperial" aria-pressed="false">Imperial</button>
+          </div>
+        </div>
+
+        <form id="bmi-form" class="form-stack" novalidate>
+          <!-- Age -->
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="age-years">Age (Years)</label>
+                <button type="button" class="info-trigger" popovertarget="age-info-popover" aria-label="Why age matters for BMI">?</button>
+              </div>
+              <span id="age-years-hint" class="hint">0 to 120 years</span>
+              <input type="number" id="age-years" name="ageYears" min="0" max="120" step="1" value="25" required aria-describedby="age-years-hint" data-error="age-years-error">
+              <div id="age-years-error" class="error-msg">Please enter an age between 0 and 120 years.</div>
+            </div>
+
+            <div class="field" id="age-months-field">
+              <label for="age-months">Additional Months</label>
+              <span id="age-months-hint" class="hint">0–11 mo (used for under 20)</span>
+              <input type="number" id="age-months" name="ageMonths" min="0" max="11" step="1" value="0" aria-describedby="age-months-hint" data-error="age-months-error">
+              <div id="age-months-error" class="error-msg">Additional months must be between 0 and 11.</div>
+            </div>
+          </div>
+
+          <div id="age-info-popover" popover="auto">
+            <strong>Age-Specific BMI Rules</strong>
+            <p style="margin-top:0.35rem;">Adults aged 20+ use fixed BMI cutoffs (&lt;18.5, 18.5–24.9, 25–29.9, ≥30). Under age 20, healthy BMI changes rapidly with growth, so WHO BMI-for-age LMS tables are used by exact month and sex.</p>
+          </div>
+
+          <!-- Sex -->
+          <fieldset class="radio-group">
+            <div class="field-label-row">
+              <legend id="sex-legend">Sex <span id="sex-requirement-tag" class="hint">(Optional for adults 20+)</span></legend>
+              <button type="button" class="info-trigger" popovertarget="sex-privacy-popover" aria-label="Privacy explanation for biological sex">?</button>
+            </div>
+            <div class="radio-pills" role="radiogroup" aria-labelledby="sex-legend">
+              <label class="radio-pill">
+                <input type="radio" name="sex" value="female" checked>
+                <span>Female</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="sex" value="male">
+                <span>Male</span>
+              </label>
+              <label class="radio-pill" id="sex-unspecified-pill">
+                <input type="radio" name="sex" value="unspecified" id="sex-unspecified-radio">
+                <span>Prefer not to say</span>
+              </label>
+            </div>
+            <div id="sex-error" class="error-msg" style="margin-top:0.35rem;">Biological sex (Female or Male) is required under age 20 for WHO reference tables.</div>
+          </fieldset>
+
+          <div id="sex-privacy-popover" popover="auto">
+            <strong>Why we ask &amp; Privacy</strong>
+            <p style="margin-top:0.35rem;">WHO child and adolescent BMI-for-age reference tables are sex-specific (separate LMS curves for boys and girls). Your inputs are processed only for this calculation and never uploaded to any external server or database.</p>
+          </div>
+
+          <!-- Height -->
+          <div class="field">
+            <div class="field-label-row">
+              <label for="height-primary" id="height-primary-label">Height</label>
+              <span class="hint">Realistic range: 30 cm – 275 cm</span>
+            </div>
+            <div class="field-row-unit">
+              <div style="display:flex;gap:0.5rem;">
+                <div style="flex:1;">
+                  <input type="number" id="height-primary" name="heightPrimary" min="0.01" step="any" value="175" required placeholder="e.g. 175" data-error="height-error" aria-label="Height primary value">
+                </div>
+                <div id="height-inches-wrap" style="flex:1;" hidden>
+                  <input type="number" id="height-inches" name="heightInches" min="0" max="11.99" step="any" value="9" placeholder="in" data-error="height-error" aria-label="Height inches">
+                </div>
+              </div>
+              <select id="height-unit" name="heightUnit" aria-label="Height unit">
+                <option value="cm" selected>Centimetres (cm)</option>
+                <option value="m">Metres (m)</option>
+                <option value="ft_in">Feet &amp; Inches (ft/in)</option>
+                <option value="ft">Feet (ft)</option>
+                <option value="in">Inches (in)</option>
+              </select>
+            </div>
+            <div id="height-error" class="error-msg">Please enter a valid height between 30 cm and 275 cm.</div>
+          </div>
+
+          <!-- Weight -->
+          <div class="field">
+            <div class="field-label-row">
+              <label for="weight-value">Weight</label>
+              <span class="hint">Realistic range: 1 kg – 500 kg</span>
+            </div>
+            <div class="field-row-unit">
+              <div>
+                <input type="number" id="weight-value" name="weightValue" min="0.01" step="any" value="70" required placeholder="e.g. 70" data-error="weight-error">
+              </div>
+              <select id="weight-unit" name="weightUnit" aria-label="Weight unit">
+                <option value="kg" selected>Kilograms (kg)</option>
+                <option value="g">Grams (g)</option>
+                <option value="lb">Pounds (lb)</option>
+              </select>
+            </div>
+            <div id="weight-error" class="error-msg">Please enter a valid weight between 1 kg and 500 kg.</div>
+          </div>
+
+          <!-- Live SI conversion preview -->
+          <div class="conversion-preview" aria-live="polite">
+            <span>Normalized SI preview:</span>
+            <strong id="normalized-preview" class="tabular-nums">70.00 kg • 1.750 m (175.0 cm)</strong>
+          </div>
+
+          <!-- Form API Error Banner -->
+          <div id="api-error-banner" class="alert-box" data-tone="error" role="alert" hidden></div>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <button type="submit" id="calculate-btn" class="btn btn-primary">Calculate BMI</button>
+            <button type="button" id="recalculate-btn" class="btn btn-secondary">Recalculate</button>
+            <button type="button" id="reset-btn" class="btn btn-ghost">Reset</button>
+          </div>
+
+          <label class="switch-row">
+            <input type="checkbox" id="realtime-toggle" checked>
+            <span>Auto-calculate smoothly as inputs change</span>
+          </label>
+        </form>
+      </section>
+
+      <!-- Result & Gauge Card -->
+      <section class="card result-panel" id="result-panel" aria-labelledby="result-heading" aria-live="polite">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+          <div>
+            <span class="stat-label" id="result-framework-label">Adult Screening (20+ years)</span>
+            <h2 id="result-heading" style="font-size:1.25rem;margin-top:0.15rem;">BMI Assessment</h2>
+          </div>
+          <span class="badge" id="result-category-badge" data-tone="normal">Normal Weight</span>
+        </div>
+
+        <!-- Animated Semicircular Gauge -->
+        <div class="gauge-wrapper">
+          <svg id="bmi-gauge-svg" class="gauge-svg" viewBox="0 0 360 215" role="img" aria-labelledby="gauge-a11y-title gauge-a11y-desc">
+            <title id="gauge-a11y-title">Animated BMI Semicircular Gauge</title>
+            <desc id="gauge-a11y-desc">Semicircular meter displaying BMI category segments and needle position.</desc>
+            <g id="gauge-segments"></g>
+            <g id="gauge-ticks"></g>
+            <g id="gauge-needle" class="gauge-needle-group">
+              <polygon points="180,32 174,170 186,170" fill="var(--gauge-needle)" />
+              <circle cx="180" cy="170" r="11" fill="var(--bg-surface)" stroke="var(--gauge-needle)" stroke-width="4" />
+            </g>
+          </svg>
+
+          <div class="gauge-value-readout">
+            <div class="gauge-bmi-number tabular-nums" id="result-bmi-value">22.9</div>
+            <div class="gauge-bmi-unit">kg/m²</div>
+          </div>
+
+          <div class="gauge-scale-legend" id="gauge-legend"></div>
+        </div>
+
+        <p id="result-summary" style="color:var(--text-secondary);font-size:0.95rem;">
+          Enter your measurements and calculate to view your personalized screening summary.
+        </p>
+
+        <!-- Key Stats -->
+        <div class="result-stats-grid">
+          <div class="stat-box">
+            <span class="stat-label" id="healthy-range-title">Healthy Weight Range</span>
+            <span class="stat-value tabular-nums" id="result-healthy-weight">—</span>
+            <span class="hint" id="result-healthy-bmi-sub" style="display:block;margin-top:0.2rem;">—</span>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label">Normalized Inputs</span>
+            <span class="stat-value tabular-nums" id="result-normalized-si">—</span>
+            <span class="hint" id="result-age-sex-sub" style="display:block;margin-top:0.2rem;">—</span>
+          </div>
+        </div>
+
+        <!-- WHO Pediatric / Adolescent Panel (shown when < 20) -->
+        <div id="who-details-box" class="alert-box" data-tone="who" hidden>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem;">
+            <strong id="who-standard-title">WHO BMI-for-Age Reference</strong>
+            <span class="tabular-nums" id="who-z-percentile" style="font-weight:700;">—</span>
+          </div>
+          <p id="who-cutoffs-text" style="font-size:0.86rem;line-height:1.5;"></p>
+        </div>
+
+        <!-- Save / Export Actions -->
+        <div class="result-actions">
+          <button type="button" id="save-history-btn" class="btn btn-primary">Save to History</button>
+          <button type="button" id="download-pdf-btn" class="btn btn-secondary">Download PDF Report</button>
+          <button type="button" id="print-report-btn" class="btn btn-ghost">Print</button>
+        </div>
+
+        <p id="result-disclaimer" class="hint" style="border-top:1px solid var(--border-subtle);padding-top:0.85rem;">
+          BMI is a screening measure, not a diagnosis, and may not reflect body composition or individual health.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Smart BMI Calculator • Core Java <code>HttpServer</code> &amp; WHO LMS Reference Tables • Educational Screening Only</p>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/history.html">History</a>
+        <a href="/about.html">About &amp; Formula</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/jspdf.umd.min.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/storage.js"></script>
+  <script src="/js/gauge.js"></script>
+  <script src="/js/pdf-report.js"></script>
+  <script src="/js/calculator.js"></script>
+</body>
+</html>
