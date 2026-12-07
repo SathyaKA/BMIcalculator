@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fitness-premium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About &amp; Methodology — Smart BMI Calculator</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('smartbmi_theme');
+      if (saved === 'light' || saved === 'fitness-premium') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20a8 8 0 1 0-8-8"/>
+            <path d="M12 12l4-4"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Smart BMI</span>
+      </a>
+
+      <div class="nav-cluster">
+        <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <ul>
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/calculator.html">Calculator</a></li>
+            <li><a href="/history.html">History</a></li>
+            <li><a href="/about.html" aria-current="page">About</a></li>
+          </ul>
+        </nav>
+
+        <button type="button" id="theme-toggle-btn" class="theme-toggle" aria-label="Switch color theme">
+          <span id="theme-toggle-icon" aria-hidden="true">☀️</span>
+          <span class="theme-toggle-text" id="theme-toggle-label">Light Mode</span>
+        </button>
+
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="section-header">
+      <span class="eyebrow">Methodology &amp; Architecture</span>
+      <h1>About Smart BMI Calculator</h1>
+      <p class="lead">Built as a full-stack Core Java web application with strict separation between backend clinical logic, REST JSON delivery, and responsive frontend visualization.</p>
+    </div>
+
+    <div class="form-stack">
+      <article class="card">
+        <h2 style="font-size:1.3rem;margin-bottom:0.65rem;">1. BMI Formula &amp; Unit Normalization</h2>
+        <p style="color:var(--text-secondary);margin-bottom:0.85rem;">
+          Body Mass Index (BMI) is an anthropometric screening ratio derived from mass and height. Before computing BMI, our Java backend normalizes every supported weight unit (<code>kg</code>, <code>g</code>, <code>lb</code>) to kilograms and every height unit (<code>cm</code>, <code>m</code>, <code>ft/in</code>, <code>ft</code>, <code>in</code>) to metres:
+        </p>
+        <div class="formula-box" role="region" aria-label="BMI mathematical formula" tabindex="0">
+          BMI = weight (kg) / (height (m))²
+        </div>
+        <p style="color:var(--text-secondary);margin-top:0.85rem;font-size:0.94rem;">
+          For adults (age 20+), the healthy reference BMI range is <strong>18.5–24.9 kg/m²</strong>. The corresponding healthy weight range is computed dynamically from height: <code>minWeight = 18.5 × h²</code> and <code>maxWeight = 24.9 × h²</code>.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2 style="font-size:1.3rem;margin-bottom:0.75rem;">2. Classification Rules: Adults vs. Under Age 20</h2>
+        <div class="grid-3">
+          <div class="card-subtle">
+            <h3 style="font-size:1.05rem;margin-bottom:0.4rem;">Adults (20+ years)</h3>
+            <ul style="padding-inline-start:1.15rem;margin:0;color:var(--text-secondary);font-size:0.92rem;">
+              <li><strong>Underweight:</strong> BMI &lt; 18.5</li>
+              <li><strong>Normal:</strong> 18.5 &le; BMI &lt; 25.0</li>
+              <li><strong>Overweight:</strong> 25.0 &le; BMI &lt; 30.0</li>
+              <li><strong>Obesity:</strong> BMI &ge; 30.0</li>
+            </ul>
+          </div>
+
+          <div class="card-subtle">
+            <h3 style="font-size:1.05rem;margin-bottom:0.4rem;">WHO 5–19 Years (60–228 mo)</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">
+              Uses the official <strong>WHO Reference 2007</strong> LMS tables (<code>bfawho2007.txt</code>). Cutoffs are based on exact sex- and month-specific z-scores: &lt; -3 SD (Severe Thinness), -3 to &lt; -2 SD (Thinness), -2 to +1 SD (Normal), &gt; +1 to +2 SD (Overweight), &gt; +2 SD (Obesity).
+            </p>
+          </div>
+
+          <div class="card-subtle">
+            <h3 style="font-size:1.05rem;margin-bottom:0.4rem;">WHO 0–5 Years (0–59 mo)</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">
+              Uses the official <strong>WHO Child Growth Standards</strong> daily LMS table (<code>bmianthro.txt</code>) with 1 month = 30.4375 days. Includes the WHO 0–5y <em>Possible Risk of Overweight</em> (&gt; +1 to +2 SD) band. Ages 19y 1m–19y 11m transparently report that WHO tables stop at 228 months.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2 style="font-size:1.3rem;margin-bottom:0.75rem;">3. Limitations of BMI</h2>
+        <section aria-label="BMI limitations accordion">
+          <details open>
+            <summary>Does not distinguish muscle from fat</summary>
+            <p style="color:var(--text-secondary);font-size:0.93rem;">Athletes and strength-trained individuals with high lean muscle mass may record a BMI above 25 despite having low body fat.</p>
+          </details>
+          <details>
+            <summary>Ignores fat distribution &amp; metabolic health</summary>
+            <p style="color:var(--text-secondary);font-size:0.93rem;">Visceral abdominal fat carries higher cardiometabolic risk than subcutaneous fat; waist circumference and waist-to-height ratio provide additional clinical context.</p>
+          </details>
+          <details>
+            <summary>Population &amp; age differences</summary>
+            <p style="color:var(--text-secondary);font-size:0.93rem;">Older adults may lose muscle mass (sarcopenia) while maintaining a "normal" BMI, and risk thresholds can vary across ethnic backgrounds.</p>
+          </details>
+        </section>
+      </article>
+
+      <article class="card">
+        <h2 style="font-size:1.3rem;margin-bottom:0.65rem;">4. Technologies &amp; Privacy Architecture</h2>
+        <div class="grid-3">
+          <div class="card-subtle">
+            <h3 style="font-size:1rem;margin-bottom:0.35rem;">Java Backend</h3>
+            <p style="color:var(--text-secondary);font-size:0.9rem;">Java 17+ using <code>com.sun.net.httpserver.HttpServer</code>, pure OOP domain models, <code>UnitConverter</code>, <code>InputValidator</code>, <code>WhoBmiForAgeService</code>, and <code>POST /api/bmi/calculate</code>.</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="font-size:1rem;margin-bottom:0.35rem;">Frontend &amp; Charts</h3>
+            <p style="color:var(--text-secondary);font-size:0.9rem;">Semantic HTML5, CSS3 custom property theming, vanilla ES6 modules, Chart.js trend visualizations, custom SVG animated gauge, and jsPDF report generation.</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="font-size:1rem;margin-bottom:0.35rem;">Privacy-First Storage</h3>
+            <p style="color:var(--text-secondary);font-size:0.9rem;">No accounts, no cookies, and no external database. Calculation history is saved only in your browser's LocalStorage when you explicitly click Save.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card alert-box" data-tone="who">
+        <h2 style="font-size:1.1rem;margin-bottom:0.4rem;">Educational Disclaimer</h2>
+        <p style="color:var(--text-secondary);font-size:0.94rem;">
+          Smart BMI Calculator is an academic software engineering project designed for educational and screening purposes only. It is not a medical device and must not be used to diagnose, treat, cure, or prevent any disease or health condition. Always seek advice from a qualified clinician for medical guidance.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Smart BMI Calculator • Core Java <code>HttpServer</code> &amp; WHO LMS Reference Tables • Educational Screening Only</p>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/calculator.html">Calculator</a>
+        <a href="/history.html">History</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/theme.js"></script>
+</body>
+</html>

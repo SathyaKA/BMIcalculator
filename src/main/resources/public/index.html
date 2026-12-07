@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fitness-premium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart BMI Calculator — Clinical Screening &amp; WHO Growth Standards</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('smartbmi_theme');
+      if (saved === 'light' || saved === 'fitness-premium') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20a8 8 0 1 0-8-8"/>
+            <path d="M12 12l4-4"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Smart BMI</span>
+      </a>
+
+      <div class="nav-cluster">
+        <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <ul>
+            <li><a href="/index.html" aria-current="page">Home</a></li>
+            <li><a href="/calculator.html">Calculator</a></li>
+            <li><a href="/history.html">History</a></li>
+            <li><a href="/about.html">About</a></li>
+          </ul>
+        </nav>
+
+        <button type="button" id="theme-toggle-btn" class="theme-toggle" aria-label="Switch color theme">
+          <span id="theme-toggle-icon" aria-hidden="true">☀️</span>
+          <span class="theme-toggle-text" id="theme-toggle-label">Light Mode</span>
+        </button>
+
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="eyebrow">Evidence-Aligned Screening • Java 17+ Engine</span>
+        <h1 id="hero-title">Body Mass Index, interpreted cleanly for every age.</h1>
+        <p class="lead">
+          Smart BMI pairs a pure Java calculation engine with official World Health Organization (WHO) BMI-for-age LMS tables for under-20s, multi-unit precision conversions, local trend tracking, and downloadable PDF health summaries.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/calculator.html">Open BMI Calculator</a>
+          <a class="btn btn-secondary" href="/history.html">View Saved History</a>
+        </div>
+        <div class="hero-meta">
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            100% Local Browser History (No Login)
+          </span>
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            WHO 0–5y &amp; 5–19y LMS Reference Data
+          </span>
+        </div>
+      </div>
+
+      <article class="card hero-preview-card" aria-label="Sample BMI screening preview">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+          <div>
+            <span class="stat-label">Live Screening Snapshot</span>
+            <h2 style="font-size:1.25rem;margin-top:0.2rem;">Adult Reference Example</h2>
+          </div>
+          <span class="badge" data-tone="normal">Normal Weight</span>
+        </div>
+
+        <div style="margin-block:1.2rem 0.5rem;display:flex;align-items:baseline;gap:0.6rem;">
+          <span class="tabular-nums" style="font-size:2.75rem;font-weight:800;letter-spacing:-0.03em;">22.4</span>
+          <span style="color:var(--text-muted);font-weight:600;">kg/m²</span>
+        </div>
+        <p style="font-size:0.92rem;color:var(--text-secondary);">
+          Healthy adult BMI range is <strong>18.5–24.9 kg/m²</strong>. For a height of 175 cm (1.75 m), that corresponds to <strong>56.7 kg – 76.3 kg</strong>.
+        </p>
+
+        <div class="mini-metrics">
+          <div class="mini-metric">
+            <span class="mini-metric-label">Weight Normalized</span>
+            <span class="mini-metric-value tabular-nums">68.6 kg</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-metric-label">Height Normalized</span>
+            <span class="mini-metric-value tabular-nums">1.75 m</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-metric-label">Age Rule Applied</span>
+            <span class="mini-metric-value">Adult (20+)</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-metric-label">Under-20 Engine</span>
+            <span class="mini-metric-value">WHO LMS Z-Score</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section aria-labelledby="how-it-works-title" style="margin-block:2.25rem 3rem;">
+      <div class="section-header">
+        <span class="eyebrow">How It Works</span>
+        <h2 id="how-it-works-title">Accurate unit normalization &amp; age-specific rules</h2>
+        <p class="lead">Every calculation is processed by the Java backend API—never duplicated in client scripts—to guarantee consistent validation and clinical boundaries.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <h3 style="font-size:1.12rem;margin-bottom:0.45rem;">Multi-Unit Normalization</h3>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">
+            Enter measurements in kilograms, grams, or pounds, and centimetres, metres, feet &amp; inches, feet, or inches. Java converts everything to exact SI units (kg and m) first.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="step-badge" aria-hidden="true">2</span>
+          <h3 style="font-size:1.12rem;margin-bottom:0.45rem;">Age &amp; Sex-Aware Engine</h3>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">
+            Adults (20+) use standard adult thresholds. Children &amp; adolescents under 20 use official WHO BMI-for-age LMS tables (0–59 months &amp; 60–228 months) for exact z-scores and percentiles.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="step-badge" aria-hidden="true">3</span>
+          <h3 style="font-size:1.12rem;margin-bottom:0.45rem;">Track &amp; Export Locally</h3>
+          <p style="color:var(--text-secondary);font-size:0.95rem;">
+            Save results intentionally to your browser's LocalStorage, inspect BMI and weight trends on interactive Chart.js graphs, and download clean PDF reports anytime.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="categories-title" style="margin-block-end:3rem;">
+      <div class="section-header">
+        <span class="eyebrow">Adult Reference Overview</span>
+        <h2 id="categories-title">Standard Adult BMI Categories (Age 20+)</h2>
+        <p class="lead">BMI is calculated as <code>weight (kg) ÷ height (m)²</code>. Standard adult boundaries below do not apply to children or teenagers under 20.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="card category-card" data-band="info">
+          <span class="badge" data-tone="info">Underweight</span>
+          <div class="band-range tabular-nums">&lt; 18.5</div>
+          <p style="color:var(--text-secondary);font-size:0.9rem;">Below the standard adult healthy reference range. May warrant nutritional evaluation.</p>
+        </article>
+
+        <article class="card category-card" data-band="normal">
+          <span class="badge" data-tone="normal">Normal Weight</span>
+          <div class="band-range tabular-nums">18.5 – 24.9</div>
+          <p style="color:var(--text-secondary);font-size:0.9rem;">Healthy adult BMI reference range (18.5 up to strictly below 25.0 kg/m²).</p>
+        </article>
+
+        <article class="card category-card" data-band="warning">
+          <span class="badge" data-tone="warning">Overweight</span>
+          <div class="band-range tabular-nums">25.0 – 29.9</div>
+          <p style="color:var(--text-secondary);font-size:0.9rem;">Above the healthy adult reference range (25.0 up to strictly below 30.0 kg/m²).</p>
+        </article>
+
+        <article class="card category-card" data-band="danger">
+          <span class="badge" data-tone="danger">Obesity</span>
+          <div class="band-range tabular-nums">&ge; 30.0</div>
+          <p style="color:var(--text-secondary);font-size:0.9rem;">30.0 kg/m² or higher. Discuss cardiometabolic markers and body composition with a clinician.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="card alert-box" data-tone="who" aria-labelledby="disclaimer-home-title">
+      <h2 id="disclaimer-home-title" style="font-size:1.1rem;margin-bottom:0.45rem;">Educational &amp; Screening Notice</h2>
+      <p style="color:var(--text-secondary);font-size:0.94rem;">
+        BMI is a screening tool—not a medical diagnosis. It does not distinguish between lean muscle mass and adipose tissue, nor does it account for bone density, ethnicity, or body fat distribution. Children and teens under 20 require age- and sex-specific WHO BMI-for-age standards.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Smart BMI Calculator • Core Java <code>HttpServer</code> &amp; WHO LMS Reference Tables • Educational Screening Only</p>
+      <div class="footer-links">
+        <a href="/calculator.html">Calculator</a>
+        <a href="/history.html">History</a>
+        <a href="/about.html">About &amp; Formula</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fitness-premium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved History &amp; Trends — Smart BMI Calculator</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('smartbmi_theme');
+      if (saved === 'light' || saved === 'fitness-premium') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20a8 8 0 1 0-8-8"/>
+            <path d="M12 12l4-4"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Smart BMI</span>
+      </a>
+
+      <div class="nav-cluster">
+        <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <ul>
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/calculator.html">Calculator</a></li>
+            <li><a href="/history.html" aria-current="page">History</a></li>
+            <li><a href="/about.html">About</a></li>
+          </ul>
+        </nav>
+
+        <button type="button" id="theme-toggle-btn" class="theme-toggle" aria-label="Switch color theme">
+          <span id="theme-toggle-icon" aria-hidden="true">☀️</span>
+          <span class="theme-toggle-text" id="theme-toggle-label">Light Mode</span>
+        </button>
+
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="section-header" style="display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem;">
+      <div>
+        <span class="eyebrow">LocalStorage Telemetry</span>
+        <h1>BMI &amp; Weight History</h1>
+        <p class="lead">Review saved measurements, filter records, inspect interactive trends, edit entries, or export individual PDF reports. Everything stays privately in your browser.</p>
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <a class="btn btn-primary btn-sm" href="/calculator.html">+ New Calculation</a>
+        <button type="button" id="clear-history-btn" class="btn btn-secondary btn-sm" disabled>Clear History</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-strip" aria-label="History summary statistics" id="kpi-strip">
+      <article class="card stat-box">
+        <span class="stat-label">Saved Records</span>
+        <span class="stat-value tabular-nums" id="kpi-total">0</span>
+      </article>
+      <article class="card stat-box">
+        <span class="stat-label">Latest BMI</span>
+        <span class="stat-value tabular-nums" id="kpi-latest-bmi">—</span>
+      </article>
+      <article class="card stat-box">
+        <span class="stat-label">Weight Delta (First → Latest)</span>
+        <span class="stat-value tabular-nums" id="kpi-weight-delta">—</span>
+      </article>
+      <article class="card stat-box">
+        <span class="stat-label">Latest Category</span>
+        <span class="stat-value" id="kpi-latest-cat">—</span>
+      </article>
+    </section>
+
+    <!-- Chart.js Trend Card -->
+    <section class="card chart-card" id="chart-section" aria-labelledby="chart-title">
+      <div class="chart-header">
+        <div>
+          <h2 id="chart-title" style="font-size:1.2rem;">BMI &amp; Weight Trend</h2>
+          <p class="hint">Visualizing filtered records chronologically (oldest to newest)</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Chart metric mode">
+          <button type="button" id="chart-mode-both" aria-pressed="true">BMI + Weight</button>
+          <button type="button" id="chart-mode-bmi" aria-pressed="false">BMI Only</button>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="history-trend-chart" aria-label="Interactive BMI and Weight trend chart"></canvas>
+      </div>
+    </section>
+
+    <!-- Filters & Table Card -->
+    <section class="card" aria-labelledby="records-title">
+      <h2 id="records-title" style="font-size:1.2rem;margin-bottom:1rem;">Saved Records</h2>
+
+      <search>
+        <form id="history-filter-form" class="filter-bar">
+          <div class="field">
+            <label for="filter-query">Search</label>
+            <input type="search" id="filter-query" placeholder="Category, note, BMI...">
+          </div>
+          <div class="field">
+            <label for="filter-age-group">Age Group</label>
+            <select id="filter-age-group">
+              <option value="all">All Ages</option>
+              <option value="ADULT">Adults (20+)</option>
+              <option value="MINOR">Under 20 (WHO)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="all">All Categories</option>
+              <option value="UNDERWEIGHT">Underweight</option>
+              <option value="NORMAL">Normal Weight</option>
+              <option value="OVERWEIGHT">Overweight</option>
+              <option value="OBESITY">Obesity</option>
+              <option value="WHO_NORMAL">WHO Normal</option>
+              <option value="WHO_OVERWEIGHT">WHO Overweight</option>
+              <option value="WHO_OBESITY">WHO Obesity</option>
+              <option value="WHO_THINNESS">WHO Thinness</option>
+              <option value="WHO_SEVERE_THINNESS">WHO Severe Thinness</option>
+              <option value="WHO_RISK_OF_OVERWEIGHT">WHO Risk of Overweight</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-sort">Sort</label>
+            <select id="filter-sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="bmi-desc">Highest BMI</option>
+              <option value="bmi-asc">Lowest BMI</option>
+            </select>
+          </div>
+        </form>
+      </search>
+
+      <div id="history-table-wrap" class="table-wrap" hidden>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Age / Sex</th>
+              <th>Height</th>
+              <th>Weight</th>
+              <th>BMI</th>
+              <th>Category</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="history-empty-state" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="m19 9-5 5-4-4-3 3"/>
+          </svg>
+        </div>
+        <h3 id="empty-state-title" style="font-size:1.15rem;">No saved BMI records yet</h3>
+        <p id="empty-state-desc" style="color:var(--text-muted);max-width:44ch;">
+          Calculate your BMI and click "Save to History" to start tracking changes over time.
+        </p>
+        <a class="btn btn-primary" href="/calculator.html" id="empty-state-cta">Go to Calculator</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Delete Individual Record Confirmation Dialog -->
+  <dialog id="delete-dialog" closedby="any" aria-labelledby="delete-dialog-title">
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="delete-dialog-title" style="font-size:1.2rem;">Delete Record?</h1>
+        <button type="submit" value="cancel" class="btn btn-ghost btn-sm" aria-label="Close dialog">✕</button>
+      </div>
+      <p id="delete-dialog-text" style="color:var(--text-secondary);font-size:0.95rem;">
+        Are you sure you want to remove this saved BMI entry? This cannot be undone.
+      </p>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Clear All History Confirmation Dialog -->
+  <dialog id="clear-dialog" closedby="any" aria-labelledby="clear-dialog-title">
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="clear-dialog-title" style="font-size:1.2rem;">Clear Entire History?</h1>
+        <button type="submit" value="cancel" class="btn btn-ghost btn-sm" aria-label="Close dialog">✕</button>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.95rem;">
+        This will permanently remove all saved BMI records from your browser's LocalStorage.
+      </p>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Keep Records</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Clear All</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit Saved Record Dialog (Recalculates via Java API) -->
+  <dialog id="edit-dialog" closedby="closerequest" aria-labelledby="edit-dialog-title">
+    <form id="edit-record-form" class="dialog-body" novalidate>
+      <div class="dialog-header">
+        <h1 id="edit-dialog-title" style="font-size:1.2rem;">Edit Saved Entry</h1>
+        <button type="button" id="edit-close-x" class="btn btn-ghost btn-sm" aria-label="Close dialog">✕</button>
+      </div>
+      <p class="hint">Updating weight, height, or age recalculates BMI via the Java backend.</p>
+
+      <div class="field">
+        <label for="edit-date">Recorded Date</label>
+        <input type="date" id="edit-date" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="edit-age-years">Age (Years)</label>
+          <input type="number" id="edit-age-years" min="0" max="120" step="1" required>
+        </div>
+        <div class="field">
+          <label for="edit-age-months">Months</label>
+          <input type="number" id="edit-age-months" min="0" max="11" step="1" required>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="edit-height-cm">Height (cm)</label>
+          <input type="number" id="edit-height-cm" min="30" max="275" step="0.1" required>
+        </div>
+        <div class="field">
+          <label for="edit-weight-kg">Weight (kg)</label>
+          <input type="number" id="edit-weight-kg" min="1" max="500" step="0.1" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="edit-note">Optional Note</label>
+        <input type="text" id="edit-note" maxlength="100" placeholder="e.g. Morning check-in">
+      </div>
+
+      <div id="edit-error-box" class="alert-box" data-tone="error" role="alert" hidden></div>
+
+      <div class="dialog-footer">
+        <button type="button" id="edit-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="edit-save-btn" class="btn btn-primary">Save &amp; Recalculate</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Smart BMI Calculator • Core Java <code>HttpServer</code> &amp; WHO LMS Reference Tables • Educational Screening Only</p>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/calculator.html">Calculator</a>
+        <a href="/about.html">About &amp; Formula</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/vendor/jspdf.umd.min.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/storage.js"></script>
+  <script src="/js/pdf-report.js"></script>
+  <script src="/js/history.js"></script>
+</body>
+</html>
